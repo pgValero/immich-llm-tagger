@@ -13,7 +13,7 @@ from app.classify.snapshot import AssetSnapshot
 
 # 物理端点分桶（§5.5）。队列桶**不来自任何 planner** —— 它是提交器的
 # Finalizer 阶段（§5.6），这里只作为错误上报时的桶名常量。
-BUCKET_ASSET_PROPS = "asset_props"   # 合并成一次 PUT /assets
+BUCKET_ASSET_PROPS = "asset_props"   # 合并成一次 PATCH /assets
 BUCKET_TAGS = "tags"
 BUCKET_ALBUM = "album"
 BUCKET_QUEUE = "queue"

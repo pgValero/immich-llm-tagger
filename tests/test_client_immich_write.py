@@ -52,6 +52,7 @@ def _album_payload(idx: str = "1", name: str = "截图相册") -> dict[str, Any]
         "hasSharedLink": False,
         "id": f"44444444-4444-4444-4444-00000000000{idx}",
         "isActivityEnabled": False,
+        "isPinned": False,
         "shared": False,
         "updatedAt": _iso(2),
     }
@@ -292,22 +293,22 @@ def test_untag_assets_empty_assets_is_noop() -> None:
 
 
 def test_set_visibility_archive_single_chunk() -> None:
-    rec = Recorder({("PUT", "/api/assets"): None})
+    rec = Recorder({("PATCH", "/api/assets"): None})
     _client(rec).set_visibility([ASSET_ID], "archive")
     method, path, body = rec.calls[0]
-    assert (method, path) == ("PUT", "/api/assets")
+    assert (method, path) == ("PATCH", "/api/assets")
     assert json.loads(body) == {"ids": [ASSET_ID], "visibility": "archive"}
 
 
 def test_set_visibility_chunks_by_500() -> None:
     assets = [f"22222222-2222-2222-2222-{i:012d}" for i in range(1001)]
-    rec = Recorder({("PUT", "/api/assets"): None})
+    rec = Recorder({("PATCH", "/api/assets"): None})
     _client(rec).set_visibility(assets, "timeline")
-    puts = [c for c in rec.calls if c[0] == "PUT"]
-    assert len(puts) == 3
-    all_ids = [x for _, _, body in puts for x in json.loads(body)["ids"]]
+    patches = [c for c in rec.calls if c[0] == "PATCH"]
+    assert len(patches) == 3
+    all_ids = [x for _, _, body in patches for x in json.loads(body)["ids"]]
     assert sorted(all_ids) == sorted(assets)
-    assert [len(json.loads(b)["ids"]) for _, _, b in puts] == [500, 500, 1]
+    assert [len(json.loads(b)["ids"]) for _, _, b in patches] == [500, 500, 1]
 
 
 def test_set_visibility_empty_is_noop() -> None:
@@ -337,12 +338,12 @@ def test_set_visibility_invalid_value_raises() -> None:
 
 
 def test_set_asset_properties_carries_all_three_fields() -> None:
-    """一次 PUT /assets 带齐 visibility+rating+description。"""
-    rec = Recorder({("PUT", "/api/assets"): None})
+    """一次 PATCH /assets 带齐 visibility+rating+description。"""
+    rec = Recorder({("PATCH", "/api/assets"): None})
     _client(rec).set_asset_properties(
         [ASSET_ID], visibility="archive", rating=4, description="一只猫")
     method, path, body = rec.calls[0]
-    assert (method, path) == ("PUT", "/api/assets")
+    assert (method, path) == ("PATCH", "/api/assets")
     assert json.loads(body) == {
         "ids": [ASSET_ID], "visibility": "archive",
         "rating": 4, "description": "一只猫",
@@ -351,17 +352,17 @@ def test_set_asset_properties_carries_all_three_fields() -> None:
 
 def test_set_asset_properties_omits_unspecified_fields() -> None:
     """未给的字段必须**缺席**（Unset ≠ null）：缺席=不动，null=置空。"""
-    rec = Recorder({("PUT", "/api/assets"): None})
+    rec = Recorder({("PATCH", "/api/assets"): None})
     _client(rec).set_asset_properties([ASSET_ID], rating=None)
     assert json.loads(rec.calls[0][2]) == {"ids": [ASSET_ID], "rating": None}
 
 
 def test_set_asset_properties_chunks_and_empty_is_noop() -> None:
     assets = [f"22222222-2222-2222-2222-{i:012d}" for i in range(1001)]
-    rec = Recorder({("PUT", "/api/assets"): None})
+    rec = Recorder({("PATCH", "/api/assets"): None})
     _client(rec).set_asset_properties(assets, rating=3)
-    puts = [c for c in rec.calls if c[0] == "PUT"]
-    assert [len(json.loads(b)["ids"]) for _, _, b in puts] == [500, 500, 1]
+    patches = [c for c in rec.calls if c[0] == "PATCH"]
+    assert [len(json.loads(b)["ids"]) for _, _, b in patches] == [500, 500, 1]
 
     def boom(request: httpx.Request) -> httpx.Response:
         pytest.fail("空 asset 列表不应发请求")
@@ -531,14 +532,11 @@ def test_iter_assets_still_works_after_run_switch() -> None:
         return httpx.Response(
             200,
             json={
-                "albums": {"count": 0, "facets": [], "items": [], "total": 0},
                 "assets": {
                     "count": len(items),
-                    "facets": [],
                     "items": payload_items,
                     "nextCursor": None,
                     "nextPage": next_page,
-                    "total": len(items),
                 },
             },
         )

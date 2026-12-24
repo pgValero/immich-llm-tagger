@@ -85,16 +85,13 @@ def _asset_payload(idx: str = "1") -> dict[str, Any]:
 def _search_payload(
     items: list[dict[str, Any]], next_page: str | None
 ) -> dict[str, Any]:
-    """SearchResponseDto：albums 与 assets 都是必填，assets 六个字段全必填。"""
+    """SearchResponseDto v4：assets 必填，四个字段全必填。"""
     return {
-        "albums": {"count": 0, "facets": [], "items": [], "total": 0},
         "assets": {
             "count": len(items),
-            "facets": [],
             "items": items,
             "nextCursor": None,
             "nextPage": next_page,
-            "total": len(items),
         },
     }
 
