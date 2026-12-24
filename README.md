@@ -17,6 +17,10 @@
 
 ---
 
+> **Fork note (pgValero):** this fork targets Immich **v4**. The vendored OpenAPI spec is `vendor/immich-openapi-v4.0.0.json` (search response without `albums`/`facets`/`total`, asset updates via `PATCH /assets`). Images are published as `ghcr.io/pgvalero/immich-llm-tagger`. To bump the Immich API version, replace the spec in `vendor/`, update `SPEC` in `Makefile` and `vendor/README.md`, then run `make generate`.
+
+---
+
 ## 📖 Overview
 
 When backing up photos from smartphones (e.g. via iCloud sync, Google Photos, or Immich mobile app), personal timelines are frequently flooded with temporary clutter: **screen captures, receipts, invoices, IDs, reaction memes, and marketing junk**.
@@ -176,7 +180,7 @@ If you prefer manual control or want to organize your existing historical photos
 
 ## ⭐ Rating & Description
 
-Besides tags, the tagger can write Immich's built-in **star rating** (1–5) and **description** onto each asset. The vision model returns both together with the tag, and they are folded together with any visibility change into a **single `PUT /assets` request** — one request, one committed `change_log` entry per field. **Whether they are written at all is decided per tag** (next section); the table below describes what happens *after* a tag opts in.
+Besides tags, the tagger can write Immich's built-in **star rating** (1–5) and **description** onto each asset. The vision model returns both together with the tag, and they are folded together with any visibility change into a **single `PATCH /assets` request** — one request, one committed `change_log` entry per field. **Whether they are written at all is decided per tag** (next section); the table below describes what happens *after* a tag opts in.
 
 **The rating means "how good the photo looks"** — judged only on composition, exposure, focus sharpness, colour, lighting, subject prominence and tidiness. It is *not* importance, keepsake or emotional value: important people, events or dates never raise the score (the filename and capture date are context only). `confidence` is the opposite — it expresses certainty about the *classification*, not how good the photo is. These rules ship inside the default prompts (`autotag-config.en.yaml` / `.zh.yaml`) and can be edited under **Config → Prompt Versions**.
 

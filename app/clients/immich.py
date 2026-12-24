@@ -1,6 +1,6 @@
 """Immich API 适配层。
 
-底层是 `_immich_gen/` 里由官方 OpenAPI 规范（v3.3.1）生成的客户端；
+底层是 `_immich_gen/` 里由官方 OpenAPI 规范（v4.0.0）生成的客户端；
 本模块是**唯一**的业务出口，负责三件事：
 
 1. **URL 前缀**：规范里的路径不带 /api（如 /tags），而服务端挂在 /api 下，
@@ -75,7 +75,7 @@ DEFAULT_TIMEOUT = 120.0
 
 # 批量端点的每批上限分块大小。
 TAG_ASSET_BATCH_SIZE = 1000  # 打标 / 摘标
-ASSET_UPDATE_BATCH_SIZE = 500  # 批量可见性更新（PUT /assets）
+ASSET_UPDATE_BATCH_SIZE = 500  # 批量可见性更新（PATCH /assets）
 ALBUM_ASSET_BATCH_SIZE = 500  # 相册批量添加资产
 
 
@@ -355,7 +355,7 @@ class ImmichClient:
         rating: int | None | Unset = UNSET,
         description: str | Unset = UNSET,
     ) -> None:
-        """批量写资产属性（PUT /assets，成功返回 204 无 body）。
+        """批量写资产属性（PATCH /assets，成功返回 204 无 body）。
 
         `UNSET`（默认）= 不动该字段；`rating=None` = 显式置为"未评分"。
         description 只接受 str（没有 None），清空传 `""`。

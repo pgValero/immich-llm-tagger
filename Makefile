@@ -2,7 +2,7 @@
 # 全局安装的 openapi-python-client；本机开发则用默认的 .venv/bin/python）。
 PYTHON ?= .venv/bin/python
 
-SPEC := vendor/immich-openapi-v3.3.1.json
+SPEC := vendor/immich-openapi-v4.0.0.json
 IMMICH_GEN := app/clients/_immich_gen
 
 generate: $(SPEC)
