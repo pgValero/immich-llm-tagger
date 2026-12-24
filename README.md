@@ -108,7 +108,7 @@ The repository provides two localized rule templates:
 - **`autotag-config.zh.yaml`**: Standard Chinese tags (`截图`, `文档`, `表情包`...) & Chinese prompt (queue tag: `未分类`).
 
 **How to Import**:
-1. In the Web UI, go to **System -> Config Transfer** (`http://localhost:8080/config/transfer`).
+1. In the Web UI, go to **Config -> Maintenance & Backup -> Config Backup & Migration** (`http://localhost:8080/config/transfer`).
 2. Click **Import Config**, select [`autotag-config.en.yaml`](autotag-config.en.yaml) (or [`autotag-config.zh.yaml`](autotag-config.zh.yaml)), and submit.
 3. All tags (including the **Write rating** / **Write description** switches and the archive/album rules), thresholds, and prompt templates are instantly configured!
 
@@ -120,23 +120,23 @@ Immich LLM Tagger supports two triggering workflows. Choose the one that best su
 
 ### Mode 1: Automated Workflow (Zero-Touch for New Uploads)
 
-Configure Immich's built-in Workflow to automatically tag new uploads as `unclassified` and notify Tagger:
+Configure Immich's built-in Workflow to tag new uploads as `unclassified`, and optionally notify Tagger over a webhook:
 
-1. In Immich Web UI, go to **Administration -> Workflows** (Immich v1.118+).
+1. In the Immich Web UI, go to **Utilities -> Workflows** (Immich v4; in Immich v1.118–v3 it was *Administration -> Workflows*), or open `http://<immich-host>/workflows` directly.
 2. Click **Create Workflow**, name it `Auto Classify`.
 3. Set **Trigger**: Select `AssetCreate` (when upload finishes) or `AssetMetadataExtraction`.
 4. Add **Step 1 - Add Tag**:
    - Action: `Add Tag`
    - Tag Name: Enter `unclassified` (or `未分类` if using Chinese config).
-5. Add **Step 2 - Trigger Webhook**:
+5. **Optional — Step 2 - Trigger Webhook** (only needed for instant processing; requires `webhook_enabled: true` in Tagger, the default in the shipped configs; skip it if you rely on polling):
    - Action: `Trigger Webhook`
    - Method: `POST`
-   - URL: `http://<your-tagger-host>:8080/api/hooks/immich`
+   - URL: `http://<your-tagger-host>:8080/api/hooks/immich` (or your public Tagger URL + `/api/hooks/immich`)
    - Custom Headers:
      ```http
-     x-webhook-token: <Your Webhook Token from Tagger UI -> Connections -> Webhook Endpoint>
+     x-webhook-token: <Your Webhook Token from Tagger UI -> Config -> Connections -> Webhook Endpoint>
      ```
-6. **Result**: Any new photo uploaded from phones will be tagged as `unclassified`, trigger the Webhook immediately, get analyzed by the Vision LLM, filed/archived accordingly, and finally have the `unclassified` queue tag stripped away cleanly!
+6. **Result**: Any new photo uploaded from phones is tagged as `unclassified`. The webhook (if configured) triggers Tagger immediately; otherwise the next poll (default every 5 minutes) picks it up. Tagger analyzes it with the Vision LLM, applies the configured effects, and strips the `unclassified` queue tag cleanly.
 
 ---
 

@@ -104,7 +104,7 @@ docker compose up -d
 - **`autotag-config.zh.yaml`**: обычные китайские теги (`截图`, `文档`, `表情包`...) и китайский промпт (тег очереди: `未分类`).
 
 **Как импортировать**:
-1. В веб-интерфейсе откройте **Система → Перенос конфигурации** (`http://localhost:8080/config/transfer`).
+1. В веб-интерфейсе откройте **Настройки → Обслуживание и резервное копирование → Резервная копия и перенос настроек** (`http://localhost:8080/config/transfer`).
 2. Нажмите **Импорт конфигурации**, выберите [`autotag-config.en.yaml`](autotag-config.en.yaml) (или [`autotag-config.zh.yaml`](autotag-config.zh.yaml)) и отправьте форму.
 3. Все теги (включая переключатели **Писать оценку** / **Писать описание** и правила архива и альбомов), пороги и шаблоны промптов подставятся сразу.
 
@@ -116,23 +116,23 @@ Immich LLM Tagger умеет запускаться двумя способам�
 
 ### Режим 1. Автоматический поток (новые загрузки без рук)
 
-Настройте встроенный Workflow Immich: новые загрузки сами получают тег `unclassified`, а Tagger получает уведомление.
+Настройте встроенный Workflow Immich: новые загрузки получают тег `unclassified`, а Tagger при желании получает уведомление через webhook:
 
-1. В веб-интерфейсе Immich откройте **Administration → Workflows** (Immich v1.118+).
+1. В веб-интерфейсе Immich откройте **Utilities → Workflows** (Immich v4; в Immich v1.118–v3 это было *Administration → Workflows*) или сразу перейдите по адресу `http://<immich-host>/workflows`.
 2. Нажмите **Create Workflow** и назовите поток `Auto Classify`.
 3. Задайте **Trigger**: выберите `AssetCreate` (когда загрузка завершилась) или `AssetMetadataExtraction`.
 4. Добавьте **Step 1 — Add Tag**:
    - Action: `Add Tag`
    - Tag Name: введите `unclassified` (или `未分类`, если используете китайскую конфигурацию).
-5. Добавьте **Step 2 — Trigger Webhook**:
+5. **Необязательно — Step 2 — Trigger Webhook** (нужен только для мгновенной обработки; требует `webhook_enabled: true` в Tagger, что включено по умолчанию в поставляемых конфигах; пропустите шаг, если полагаетесь на опрос):
    - Action: `Trigger Webhook`
    - Method: `POST`
-   - URL: `http://<your-tagger-host>:8080/api/hooks/immich`
+   - URL: `http://<your-tagger-host>:8080/api/hooks/immich` (или публичный адрес Tagger + `/api/hooks/immich`)
    - Custom Headers:
      ```http
-     x-webhook-token: <Your Webhook Token from Tagger UI -> Connections -> Webhook Endpoint>
+     x-webhook-token: <Your Webhook Token from Tagger UI -> Config -> Connections -> Webhook Endpoint>
      ```
-6. **Результат**. Любое новое фото с телефона получит тег `unclassified`, сразу вызовет Webhook, будет разобрано Vision LLM, разложено по альбому или убрано в архив, а тег очереди `unclassified` в конце снимется.
+6. **Результат**. Любое новое фото с телефона получит тег `unclassified`. Webhook (если настроен) сразу запустит Tagger, иначе фото подхватит следующий опрос (по умолчанию каждые 5 минут). Tagger разберёт его через Vision LLM, применит настроенные эффекты и снимет тег очереди `unclassified`.
 
 ---
 

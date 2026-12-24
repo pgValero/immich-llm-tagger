@@ -104,7 +104,7 @@ docker compose up -d
 - **`autotag-config.en.yaml`**（英文国际化）：英文标签（`screenshot`、`document`、`meme`...），英文 Prompt，队列标签为 `unclassified`。
 
 **导入步骤**：
-1. 进入 Web 控制台：**系统设置 -> 配置迁移**（`http://localhost:8080/config/transfer`）；
+1. 进入 Web 控制台：**配置中心 -> 维护与备份 -> 配置备份与迁移**（`http://localhost:8080/config/transfer`）；
 2. 点击**「导入配置」**，上传项目目录下的 [`autotag-config.zh.yaml`](autotag-config.zh.yaml)（或英文版）；
 3. 瞬间载入全部标签定义（含**写评分 / 写描述**开关与归档/相册规则）、归档阈值与 Prompt 模板！
 
@@ -116,23 +116,23 @@ Immich LLM Tagger 支持自动化和手动两种打标触发模式，可按你�
 
 ### 模式一：Immich Workflow 自动化工作流（新图免干预全自动）
 
-在 Immich 中配置内置 Workflow，新照片上传时自动贴上 `未分类` 标签并通知 Tagger 处理：
+在 Immich 中配置内置 Workflow：新上传照片自动打上 `未分类` 标签，并可选通过 Webhook 通知 Tagger：
 
-1. 进入 Immich 管理员后台：**Administration -> Workflows**（Immich v1.118+ 支持）；
+1. 打开 Immich Web 界面，进入 **Utilities -> Workflows**（Immich v4；Immich v1.118–v3 中位于 *Administration -> Workflows*），或直接访问 `http://<immich-host>/workflows`；
 2. 点击 **Create Workflow**，命名为如 `Auto Classify`；
 3. 设置 **Trigger（触发器）**：选择 `AssetCreate`（资产上传完成）或 `AssetMetadataExtraction`（元数据提取后）；
 4. 添加 **Step 1 - Add Tag（加标签步骤）**：
    - Action：选择 `Add Tag`
    - Tag Name：填入 `未分类`（如果使用英文规则，填入 `unclassified`）；
-5. 添加 **Step 2 - Trigger Webhook（触发 Webhook 步骤）**：
+5. **可选 — Step 2 - Trigger Webhook（触发 Webhook 步骤）**（仅用于即时处理；需要在 Tagger 中开启 `webhook_enabled: true`，默认配置已开启；如果依赖轮询可跳过）：
    - Action：选择 `Trigger Webhook`
    - Method：`POST`
-   - URL：`http://<your-tagger-host>:8080/api/hooks/immich`
+   - URL：`http://<your-tagger-host>:8080/api/hooks/immich`（或你的 Tagger 公网地址 + `/api/hooks/immich`）
    - Custom Headers：
      ```http
-     x-webhook-token: <在 Tagger Web 控制台「连接配置 → Webhook 接入」中生成的 Webhook Token>
+     x-webhook-token: <在 Tagger Web 控制台「配置中心 -> 连接配置 -> Webhook 接入」中生成的 Webhook Token>
      ```
-6. **最终效果**：手机拍摄新照片上传到 Immich 后，Immich 会自动贴上 `未分类` 标签并秒级推送 Webhook，Tagger 异步拉取缩略图、调用视觉大模型识别、执行归档或相册归集，并**自动摘除 `未分类` 标签**，全流程无需人工介入！
+6. **最终效果**：手机拍摄新照片上传到 Immich 后，会自动贴上 `未分类` 标签；配置了 Webhook 则立即触发 Tagger，否则由下一次轮询（默认每 5 分钟）拾取。Tagger 异步拉取缩略图、调用视觉大模型识别、执行配置的效果，并**自动摘除 `未分类` 队列标签**。
 
 ---
 

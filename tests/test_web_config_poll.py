@@ -66,7 +66,7 @@ def test_webhook_page_reachable(client):
 
 
 def test_webhook_page_links_to_immich_workflow(client):
-    """T6：配好 Immich 后在 webhook 页给出 {url}/workflow 的新标签直达按钮。"""
+    """T6：配好 Immich 后在 webhook 页给出 {url}/workflows 的新标签直达按钮。"""
     from app.store.connections import ConnectionStore, ImmichConn
 
     c, _ = client
@@ -74,7 +74,7 @@ def test_webhook_page_links_to_immich_workflow(client):
         ImmichConn(url="http://immich.example:2283/", api_key="k")
     )
     html = c.get("/config/webhook").text
-    assert 'href="http://immich.example:2283/workflow"' in html
+    assert 'href="http://immich.example:2283/workflows"' in html
     assert 'target="_blank"' in html
 
 
@@ -82,7 +82,7 @@ def test_webhook_page_no_dead_link_without_immich(client):
     """未配 Immich 时不给链接（避免死链），只给提示。"""
     c, _ = client
     html = c.get("/config/webhook").text
-    assert "/workflow" not in html
+    assert "/workflows" not in html
     assert "请先在「Immich 服务端连接」里填写服务器地址" in html
 
 

@@ -7,8 +7,9 @@
   SettingsStore.webhook_token()（DB 无行时首次生成并持久化），
   不能读 get_all()["webhook_token"]（兜底 None 会渲染成假空）。
 - token 轮换带二次确认，旧 token 立即失效。
-- `immich_workflow_url`：Immich 的 webhook workflow 在 `{server}/workflow`，
-  给个新标签直达按钮，省去用户自己拼地址。未配 Immich 时为 None（模板不渲染死链）。
+- `immich_workflow_url`：Immich v4 的 Workflows 在 `{server}/workflows`
+  （Utilities -> Workflows），给个新标签直达按钮，省去用户自己拼地址。
+  未配 Immich 时为 None（模板不渲染死链）。
 """
 from __future__ import annotations
 
@@ -36,7 +37,7 @@ def _immich_workflow_url(request: Request) -> str | None:
     url = ConnectionStore(request.app.state.db).get_immich().url.strip()
     if not url:
         return None
-    return url.rstrip("/") + "/workflow"
+    return url.rstrip("/") + "/workflows"
 
 
 def _render(request: Request, settings: SettingsStore, **extra):
